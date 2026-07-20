@@ -1,36 +1,72 @@
 # chrome-ocr-extract
 
-A generic command-line interface to extract high-quality text from scanned or image-based PDFs using Google Chrome's built-in ScreenAI OCR engine. 
+[![PyPI Version](https://img.shields.io/pypi/v/chrome-ocr-extract.svg)](https://pypi.org/project/chrome-ocr-extract/)
+[![GitHub Repository](https://img.shields.io/badge/github-repo-blue.svg)](https://github.com/Abdullah007bajwa/chrome-ocr-extract)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/Abdullah007bajwa/chrome-ocr-extract/blob/main/LICENSE)
 
-Traditional PDF text extraction tools (like PyMuPDF or PyPDF2) struggle or produce garbled results when processing scanned documents. This tool automates a real Google Chrome instance running with accessibility and ScreenAI features enabled to capture high-accuracy OCR results at zero cost, making it highly suitable for complex scripts (such as Urdu, Arabic, etc.) as well as standard Latin scripts.
+A generic command-line interface developed by **[NeuralNest](https://github.com/getneuralnest)** to extract high-quality text from scanned or image-based PDFs using Google Chrome's built-in ScreenAI OCR engine. 
+
+Traditional PDF text extraction tools (like PyMuPDF or PyPDF2) struggle or produce garbled results when processing scanned documents. This tool automates a real Google Chrome instance running with accessibility and ScreenAI features enabled to capture high-accuracy OCR results at zero cost. It is highly suitable for complex scripts (such as Urdu, Arabic, etc.) as well as standard Latin scripts.
 
 ---
 
 ## Installation
 
-### Method 1: Install from Source (Python Environment)
+### Method 1: Install via PyPI (Recommended)
+
+You can install `chrome-ocr-extract` directly via pip:
+```bash
+pip install chrome-ocr-extract
+```
+
+Once installed, run the setup command to verify environment dependencies and download the browser binary cache:
+```bash
+chrome-ocr-extract setup
+```
+
+### Method 2: Install directly from GitHub
+
+To install the latest development version directly from the repository without cloning:
+```bash
+pip install git+https://github.com/Abdullah007bajwa/chrome-ocr-extract.git
+chrome-ocr-extract setup
+```
+
+### Method 3: Development / Installation from Source
 
 1. Clone this repository and navigate to the project directory:
    ```bash
-   git clone <repository-url>
-   cd PunjabTM/chrome-ocr-extract
+   git clone https://github.com/Abdullah007bajwa/chrome-ocr-extract.git
+   cd chrome-ocr-extract
    ```
 
-2. Install the package in editable mode:
+2. Create a virtual environment and install the package in editable mode:
    ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate  # On Windows use: .venv\Scripts\activate
    pip install -e .
    ```
 
-3. Run the setup command to verify environment dependencies and download the required Playwright Chromium binary:
+3. Run the setup subcommand:
    ```bash
    chrome-ocr-extract setup
    ```
 
-### Method 2: Standalone Binary (No Python Required)
+### Method 4: Standalone Binary (No Python Required)
 
-If you downloaded the standalone compiled binary (`chrome-ocr-extract` or `chrome-ocr-extract.exe`):
+If you compiled or downloaded the standalone binary (`chrome-ocr-extract` or `chrome-ocr-extract.exe`):
 1. Place the executable in a directory on your system's `PATH`.
 2. Run the executable directly. The browser binaries are fully bundled inside the executable, so no secondary installation steps are needed.
+
+---
+
+## System Requirements
+
+*   **Google Chrome**: Since the tool relies on Chrome's built-in ScreenAI engine, you must have the official Google Chrome browser installed on your host system.
+*   **Linux Clipboard Tool**: On Linux systems, `pyperclip` requires a clipboard utility to read the copied text. Please install `xclip` or `xsel`:
+    ```bash
+    sudo apt-get install -y xclip
+    ```
 
 ---
 
@@ -57,7 +93,7 @@ chrome-ocr-extract extract /path/to/urdu_textbook.pdf -o ./output_dir --toc ./ur
 ```
 
 #### TOC JSON Schema
-The `--toc` option expects a JSON file structured as follows. Specify the start page and end page (1-indexed, inclusive) for each chapter number:
+The `--toc` option expects a JSON file structured as follows. Specify the start page and end page (1-indexed, inclusive) for each chapter:
 
 ```json
 {
@@ -81,17 +117,15 @@ The `--toc` option expects a JSON file structured as follows. Specify the start 
 }
 ```
 
-If a chapter's end page is not specified or same as the start page, only that page is extracted for the chapter.
-
 ### 3. Configuring OCR Stability Parameters
 
-OCR processing runs in a real browser instance and can take some time. The tool monitors OCR progress by copying text periodically and evaluating when the content length stabilizes. You can customize these thresholds:
+The tool monitors OCR progress by copying text periodically and evaluating when the content length stabilizes. You can customize these thresholds:
 
-- `--check-interval <seconds>`: How frequently to perform the `Ctrl+A`/`Ctrl+C` text polling (default: `4.0` seconds).
-- `--stable-checks <count>`: How many consecutive stable checks are required to finalize OCR (default: `2`).
-- `--stable-interval <seconds>`: The time interval between stability checks (default: `60.0` seconds).
-- `--min-wait <seconds>`: The minimum time to wait after text is first detected before starting stability checks (default: `60.0` seconds).
-- `--max-wait <seconds>`: The maximum time to wait before forcing a completion (default: `600.0` seconds).
+*   `--check-interval <seconds>`: Frequency of clipboard polling (default: `4.0` seconds).
+*   `--stable-checks <count>`: Number of consecutive stable checks required to finalize OCR (default: `2`).
+*   `--stable-interval <seconds>`: Time interval between stability evaluations (default: `60.0` seconds).
+*   `--min-wait <seconds>`: Minimum wait time before starting stability evaluations (default: `60.0` seconds).
+*   `--max-wait <seconds>`: Maximum time limit before forcing completion (default: `600.0` seconds).
 
 Example with aggressive timings for short PDFs:
 ```bash
@@ -100,18 +134,24 @@ chrome-ocr-extract extract document.pdf -o ./out --min-wait 15 --stable-interval
 
 ---
 
-## Development & Building Standalone Binary
+## Development & Standalone Compilation
 
-To build a standalone executable for distribution:
+The compilation workflow is managed in the **[build_binary.py](build_binary.py)** script. To package a standalone binary:
 
-1. Install PyInstaller:
+1. Install PyInstaller in your python environment:
    ```bash
    pip install pyinstaller
    ```
 
-2. Run the build script:
+2. Compile the binary:
    ```bash
    python build_binary.py
    ```
 
-This will download the Playwright Chromium binary into a local folder (`build_browsers/`) and compile the Python CLI along with the browser folder into a single executable file inside the `dist/` directory. Note: The generated binary will be large (~150MB - 250MB) due to the bundled web browser.
+This script will download Chromium browser binaries into a local directory (`build_browsers/`), package the entire codebase, and produce a single distribution binary in `dist/chrome-ocr-extract` (approx. 150MB - 250MB).
+
+---
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
