@@ -237,7 +237,7 @@ def extract_pdf_with_chrome_ocr(
         # Scroll PDF to trigger OCR for all pages
         logger.info("Scrolling PDF pages to trigger OCR background processing...")
         try:
-            page_count = page.evaluate("""
+            page_count = page.evaluate(r"""
                 () => {
                     const viewer = document.querySelector('pdf-viewer');
                     if (viewer && viewer.shadowRoot) {
