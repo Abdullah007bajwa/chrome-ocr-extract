@@ -42,7 +42,8 @@ def build():
     entry_script = project_dir / "src" / "chrome_ocr_extract" / "cli.py"
     
     cmd = [
-        "pyinstaller",
+        sys.executable,
+        "-m", "PyInstaller",
         "--onefile",
         "--name", "chrome-ocr-extract",
         "--add-data", f"build_browsers{sep}ms-playwright",
