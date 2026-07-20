@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "chrome-ocr-extract"
+version = "0.1.0"
+description = "A generic command-line tool to extract text from scanned/image-based PDFs using Google Chrome's built-in ScreenAI OCR engine."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [
+    { name = "NeuralNest Developers" }
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "click>=8.0.0",
+    "playwright>=1.30.0",
+    "pyperclip>=1.8.0",
+    "pymupdf>=1.20.0",
+]
+
+[project.scripts]
+chrome-ocr-extract = "chrome_ocr_extract.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chrome_ocr_extract"]
